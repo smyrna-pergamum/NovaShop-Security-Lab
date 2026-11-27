@@ -1,0 +1,97 @@
+# NovaShop Security Lab - one isolated training instance.
+#   docker compose up --build        (or: docker-compose up --build)
+#   open http://localhost:4100
+# Several learners: run one instance per learner with `npm run instance -- start`
+# (each instance gets its own project name, bridge network and port).
+
+x-hardening: &hardening
+  restart: "no"            # stopped containers stay stopped (idle timeout)
+  cpus: "0.5"              # spec 5: at most 0.5 CPU ...
+  mem_limit: 512m          # ... and 512 MB RAM per container
+  pids_limit: 256
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-lab-env: &lab-env
+  INTERNAL_KEY: ${INTERNAL_KEY:-change-me-local-only}
+  IDLE_EXIT: "1"
+  IDLE_TIMEOUT_MS: ${IDLE_TIMEOUT_MS:-1800000}
+  ENGINE_URL: http://engine:4101
+  TARGET_URL: http://target:4102
+
+x-healthcheck: &healthcheck
+  interval: 5s
+  timeout: 3s
+  retries: 20
+
+services:
+  engine:
+    <<: *hardening
+    build: &app-build .
+    image: novashop-lab-app
+    command: ["node", "server/engine.mjs"]
+    environment:
+      <<: *lab-env
+      PORT: "4101"
+    read_only: true
+    tmpfs: ["/data:uid=1000,gid=1000,mode=0700,size=16m"]
+    networks: [lab]
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4101/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+
+  target:
+    <<: *hardening
+    image: novashop-lab-app
+    build: *app-build
+    command: ["node", "server/target.mjs"]
+    environment:
+      <<: *lab-env
+      PORT: "4102"
+    read_only: true
+    tmpfs: ["/data:uid=1000,gid=1000,mode=0700,size=32m"]
+    networks: [lab]
+    depends_on:
+      engine: {condition: service_healthy}
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4102/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+
+  gateway:
+    <<: *hardening
+    image: novashop-lab-app
+    build: *app-build
+    command: ["node", "server/gateway.mjs"]
+    environment:
+      <<: *lab-env
+      PORT: "4100"
+      ALLOWED_HOSTS: localhost,127.0.0.1
+    read_only: true
+    # Only the gateway is published, and only on the loopback interface.
+    ports: ["127.0.0.1:${LAB_PORT:-4100}:4100"]
+    networks: [lab, edge]
+    depends_on:
+      engine: {condition: service_healthy}
+      target: {condition: service_healthy}
+
+  bot:
+    <<: *hardening
+    build:
+      context: .
+      dockerfile: Dockerfile.bot
+    environment:
+      <<: *lab-env
+      BOT_INTERVAL_MS: "10000"
+    shm_size: 128m
+    tmpfs: ["/tmp:size=128m"]
+    networks: [lab]
+    depends_on:
+      target: {condition: service_healthy}
+
+networks:
+  # internal: true removes the default route, so engine, target and bot have
+  # no outbound internet access (spec 5: no outbound access).
+  lab:
+    internal: true
+  # Needed only to publish the gateway port on the host.
+  edge: {}

@@ -1,33 +1,68 @@
-// Starts the local NovaShop Security Lab stack: gateway, engine, target and bot.
-// Usage: npm run lab
+// Starts the NovaShop lab without Docker: engine, target, gateway and bot.
+// Usage: npm run lab   (open http://127.0.0.1:4100)
 import {spawn} from 'node:child_process';
 import {mkdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..');
-const key = process.env.INTERNAL_KEY || 'local-test-only';
-const dataDir = process.env.DATA_DIR || join(root, '.sessions');
-mkdirSync(dataDir, {recursive: true});
+const port = Number(process.env.PORT || 4100);
+const ports = {gateway: port, engine: port + 1, target: port + 2};
+const urls = {engine: `http://127.0.0.1:${ports.engine}`, target: `http://127.0.0.1:${ports.target}`};
+const env = {
+  ...process.env,
+  INTERNAL_KEY: process.env.INTERNAL_KEY || 'local-test-only',
+  DATA_DIR: process.env.DATA_DIR || join(root, '.sessions'),
+};
+mkdirSync(env.DATA_DIR, {recursive: true});
+
 const children = new Map();
-function start(name, args, extra = {}) {
-  const child = spawn(process.execPath, args, {cwd: root, env: {...process.env, INTERNAL_KEY: key, DATA_DIR: dataDir, ...extra}, stdio: 'inherit'});
+let stopping = false;
+
+function start(name, script, extra, {optional = false} = {}) {
+  const child = spawn(process.execPath, [script], {cwd: root, env: {...env, ...extra}, stdio: 'inherit'});
   children.set(name, child);
-  child.on('exit', code => {children.delete(name); if (code !== 0 && children.size > 0){console.error(`${name} exited with ${code}`);shutdown(1);}});
-  return child;
+  child.on('exit', code => {
+    children.delete(name);
+    if (stopping) return;
+    if (optional) {
+      console.warn(`[lab] ${name} stopped (code ${code}). Run "npx playwright install chromium" to enable step 4.`);
+      return;
+    }
+    console.error(`[lab] ${name} exited with code ${code}; stopping the lab`);
+    shutdown(1);
+  });
 }
+
 function shutdown(code = 0) {
-  for (const child of children.values()) {try {child.kill('SIGTERM');} catch {}}
-  setTimeout(() => process.exit(code), 1500).unref?.();
+  stopping = true;
+  children.forEach(child => child.kill('SIGTERM'));
+  setTimeout(() => process.exit(code), 1500).unref();
 }
 process.on('SIGINT', () => shutdown());
 process.on('SIGTERM', () => shutdown());
-const engine = start('engine', ['server/engine.mjs'], {PORT: '4101'});
-const target = start('target', ['server/target.mjs'], {PORT: '4102', ENGINE_URL: 'http://127.0.0.1:4101'});
-const gateway = start('gateway', ['server/gateway.mjs'], {PORT: '4100', ENGINE_URL: 'http://127.0.0.1:4101', TARGET_URL: 'http://127.0.0.1:4102'});
-start('bot', ['server/bot.mjs'], {TARGET_URL: 'http://127.0.0.1:4102'});
-async function wait(ms, tries = 100) {for (let i = 0; i < tries; i++) {if (await ready('4100')) return true; await new Promise(r => setTimeout(r, 200));} return false;}
-async function ready(port, path = '/lab/state') {try {const r = await fetch(`http://127.0.0.1:${port}${path}`, {headers: {'x-internal-key': key}}); return r.ok;} catch {return false;}}
-if (!(await wait(0))) {console.error('NovaShop Security Lab did not become ready');shutdown(1);process.exit(1);}
-console.log('NovaShop Security Lab is running. Gateway: http://127.0.0.1:4100');
-console.log('Open http://127.0.0.1:4100 and start the training.');
-await new Promise(() => {});
+
+async function waitForGateway(tries = 100) {
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await fetch(`http://127.0.0.1:${port}/lab/state`);
+      if (r.ok) return true;
+    } catch {
+      // not up yet
+    }
+    await new Promise(resolve => setTimeout(resolve, 200));
+  }
+  return false;
+}
+
+start('engine', 'server/engine.mjs', {PORT: String(ports.engine), TARGET_URL: urls.target});
+start('target', 'server/target.mjs', {PORT: String(ports.target), ENGINE_URL: urls.engine});
+start('gateway', 'server/gateway.mjs', {PORT: String(port), ...{ENGINE_URL: urls.engine, TARGET_URL: urls.target}});
+start('bot', 'server/bot.mjs', {TARGET_URL: urls.target, ENGINE_URL: urls.engine}, {optional: true});
+
+if (!(await waitForGateway())) {
+  console.error('[lab] NovaShop Security Lab did not become ready');
+  shutdown(1);
+} else {
+  console.log(`[lab] NovaShop Security Lab is running: http://127.0.0.1:${port}`);
+}

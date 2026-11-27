@@ -1,0 +1,12 @@
+# Headless "virtual admin" bot for the stored XSS step.
+# The Playwright base image ships Chromium; keep its tag equal to the
+# playwright version in package.json.
+FROM mcr.microsoft.com/playwright:v1.65.1-noble
+WORKDIR /app
+ENV NODE_ENV=production \
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+RUN npm init -y >/dev/null && npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.65.1
+COPY server/common.mjs server/bot.mjs ./server/
+# pwuser is the unprivileged user provided by the Playwright image.
+USER pwuser
+CMD ["node", "server/bot.mjs"]
