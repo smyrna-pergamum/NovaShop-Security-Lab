@@ -1,0 +1,15 @@
+{
+  "license": "Pexels License",
+  "licenseUrl": "https://www.pexels.com/license/",
+  "retrieved": "2026-11-27",
+  "notice": "Free-to-use licensed photographs, not public-domain or copyright-free. Used as illustrative fictional catalogue imagery only. No endorsement by depicted brands or photographers is implied. Do not resell unaltered images, redistribute them as a stock library, or use them in a trademark.",
+  "assets": [
+    {"filename":"headphones.jpg","creator":"Andrey Matveev","source":"https://www.pexels.com/photo/modern-white-headphones-on-bright-yellow-background-28739256/","licenseUrl":"https://www.pexels.com/license/","description":"White over-ear headphones on yellow background","objectPosition":"50% 50%"},
+    {"filename":"mug.jpg","creator":"KATRIN BOLOVTSOVA","source":"https://www.pexels.com/photo/white-ceramic-mug-on-white-table-6312237/","licenseUrl":"https://www.pexels.com/license/","description":"Plain white ceramic mug","objectPosition":"50% 65%"},
+    {"filename":"lamp.jpg","creator":"Flo Dahm","source":"https://www.pexels.com/photo/white-and-silver-table-lamp-1176516/","licenseUrl":"https://www.pexels.com/license/","description":"Silver bedside lamp in a bedroom","objectPosition":"20% 50%"},
+    {"filename":"backpack.jpg","creator":"Hiago Italo","source":"https://www.pexels.com/photo/close-up-photo-of-brown-backpack-2422476/","licenseUrl":"https://www.pexels.com/license/","description":"Brown canvas backpack on pavement","objectPosition":"50% 65%"},
+    {"filename":"watch.jpg","creator":"Andrey Matveev","source":"https://www.pexels.com/photo/silver-and-black-analog-watch-5867254/","licenseUrl":"https://www.pexels.com/license/","description":"Silver stainless steel analog watch","objectPosition":"50% 50%"},
+    {"filename":"camera.jpg","creator":"Burak Argun","source":"https://www.pexels.com/photo/close-up-of-camera-19792413/","licenseUrl":"https://www.pexels.com/license/","description":"Close-up of black DSLR camera","objectPosition":"30% 50%"},
+    {"filename":"shoes.jpg","creator":"Keletso Mphuthi","source":"https://www.pexels.com/photo/close-up-photo-of-white-sneakers-on-a-concrete-pavement-9342603/","licenseUrl":"https://www.pexels.com/license/","description":"White canvas sneaker on pavement","objectPosition":"50% 70%"}
+  ]
+}
