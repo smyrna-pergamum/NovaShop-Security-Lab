@@ -1,0 +1,39 @@
+services:
+  gateway:
+    build: .
+    ports:
+      - "4100:4100"
+    environment:
+      - INTERNAL_KEY=local-test-only
+      - DATA_DIR=/app/.sessions
+      - PORT=4100
+      - ENGINE_URL=http://engine:4101
+      - TARGET_URL=http://target:4102
+    depends_on:
+      - engine
+      - target
+  engine:
+    build: .
+    ports:
+      - "4101:4101"
+    environment:
+      - INTERNAL_KEY=local-test-only
+      - DATA_DIR=/app/.sessions
+      - PORT=4101
+  target:
+    build: .
+    ports:
+      - "4102:4102"
+    environment:
+      - INTERNAL_KEY=local-test-only
+      - DATA_DIR=/app/.sessions
+      - PORT=4102
+      - ENGINE_URL=http://engine:4101
+  bot:
+    build: .
+    environment:
+      - INTERNAL_KEY=local-test-only
+      - DATA_DIR=/app/.sessions
+      - TARGET_URL=http://target:4102
+    depends_on:
+      - target

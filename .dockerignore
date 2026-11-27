@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.sessions/
+.env
+.git/
+.gitignore
+Dockerfile
+compose.yaml
+README.md
+*.zip
+test-results/
