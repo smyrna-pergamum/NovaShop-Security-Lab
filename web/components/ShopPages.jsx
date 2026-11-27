@@ -204,12 +204,15 @@ export function HomePage() {
           <img src={asset("headphones.jpg")} alt={nameOf(lang, 1)} fetchPriority="high" />
           <figcaption><span>{nameOf(lang, 1)}</span><strong className="num">{money(39, lang)}</strong></figcaption>
         </figure>
+      </section>
       <CategoryNav active="all" activePage={null} />
       <div className="shop-toolbar">
         <label className="search-box">
           <Icon name="search" />
           <input aria-label={t.search} placeholder={t.searchPlaceholder} value={query} onChange={e => debouncedQuery(e.target.value)} />
-          {query && <button aria-label={t.clear} onClick={() => setQuery('')}<Icon name="close" size={16} /></button>}
+          {query && <button aria-label={t.clear} onClick={() => setQuery('')}>
+                <Icon name="close" size={16} />
+              </button>}
         </label>
         <div className="price-filter">
           <span className="muted small">{t.priceRange}: {money(minPrice / 100, lang)} - {money(maxPrice / 100, lang)}</span>
