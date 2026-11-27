@@ -90,6 +90,8 @@ serve('gateway', async (req, res, url) => {
   if (targetRoutes.has(key)) return forward(req, res, url, false);
   if (/^\/(lab|api|internal|bot)(\/|$)/.test(path)) return json(res, 404, {error: 'not_found'});
   if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, {error: 'method_not_allowed'});
+  // The storefront-only build (100% shop, no training panel).
+  if (path === '/shop' || path === '/shop/') return staticFile(res, '/shop.html');
   return staticFile(res, path);
 }, Number(process.env.PORT || 4100));
 

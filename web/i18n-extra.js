@@ -24,6 +24,8 @@ const en = {
   revenue: 'Revenue',
   openTickets: 'Open tickets',
   reports: 'Financial reports',
+  shopOnly: 'Storefront only',
+  securityLab: 'Security lab',
 };
 
 const tr = {
@@ -51,6 +53,8 @@ const tr = {
   revenue: 'Ciro',
   openTickets: 'Açık talepler',
   reports: 'Finansal raporlar',
+  shopOnly: 'Yalnızca mağaza',
+  securityLab: 'Güvenlik laboratuvarı',
 };
 
 export const extra = {en, tr};

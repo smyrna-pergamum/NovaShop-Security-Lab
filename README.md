@@ -8,6 +8,17 @@ the **secure-coding remediation** side by side with the vulnerable code.
 
 Turkish training content: [docs/egitim/](docs/egitim/README.md).
 
+## Live demo (GitHub Pages)
+
+A static build is deployed automatically on every push to `master`:
+
+- **Security lab (in-browser demo):** https://smyrna-pergamum.github.io/NovaShop-Security-Lab/
+- **100% shop (storefront only):** https://smyrna-pergamum.github.io/NovaShop-Security-Lab/shop.html
+
+The hosted version runs the **in-browser simulation** (`web/demo.js`) — it teaches
+the same five steps with no backend. The full vulnerable stack only runs via Docker
+or `npm run lab` (see below).
+
 ## The five steps
 
 | # | Challenge | Vulnerability class |
@@ -72,11 +83,20 @@ npm run lab          # builds the UI and starts engine + target + gateway + bot
 
 If Chromium is missing for the bot (step 4), install it once: `npx playwright install chromium`.
 
-### Static demo
+### Storefront only (100% shop)
 
-When no gateway is present (e.g. static hosting from `dist/`), the UI runs an
+A separate build with **no training panel** — just the NovaShop storefront. Locally
+it is at **`/shop`** (e.g. http://127.0.0.1:4100/shop); when deployed it is
+`shop.html`. Source: `web/shop.jsx` / `web/shop.html`.
+
+### Static demo & GitHub Pages
+
+When no gateway is present (static hosting from `dist/`), the UI runs an
 **in-browser simulation** (`web/demo.js`) that teaches the same five steps with no
-vulnerable backend. Build it with `npm run build`.
+vulnerable backend. Build the static site with `npm run build`; for a sub-path host
+like GitHub Pages use `PAGES=1 node scripts/build.mjs` (emits relative asset refs,
+a `404.html` fallback and `.nojekyll`). The `.github/workflows/pages.yml` workflow
+does this automatically on every push to `master`.
 
 ## Testing
 

@@ -167,7 +167,7 @@ function App() {
           {expired && <div className="expired-banner" role="alert"><Icon name="reset" size={16} /> {t.expired} <button className="text-button" onClick={resetLab}>{t.reset}</button></div>}
           {loading ? <div className="empty-state" role="status">{t.loading}</div> : page()}
           <RequestLog log={log} t={t} onClear={clearLog} />
-          <footer className="shop-footer"><span>NovaShop Security Lab</span><button onClick={() => setModal('guide')}>{t.guide}</button></footer>
+          <footer className="shop-footer"><span>NovaShop Security Lab</span><span className="footer-links"><button onClick={() => setModal('guide')}>{t.guide}</button><a href="shop.html">{t.shopOnly}</a></span></footer>
         </main>
         <TrainingPanel />
       </div>

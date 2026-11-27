@@ -3,6 +3,7 @@ import React, {useEffect, useRef} from 'react';
 import {Icon} from './Icon.jsx';
 import {useApp} from '../lib/context.js';
 import {byId, money} from '../lib/catalogue.js';
+import {asset} from '../lib/base.js';
 import {productNames} from '../i18n.js';
 
 function Dialog({labelId, className, children}) {
@@ -93,7 +94,7 @@ export function Modals() {
             const item = byId(id);
             return (
               <div className="cart-item" key={i}>
-                <img src={`/assets/${item.image}.jpg`} alt="" />
+                <img src={asset(`${item.image}.jpg`)} alt="" />
                 <div><strong>{productNames[lang][id - 1]}</strong><span className="num">{money(item.price, lang)}</span></div>
                 <button className="icon-button" aria-label={t.remove} onClick={() => removeFromCart(i)}><Icon name="close" size={18} /></button>
               </div>

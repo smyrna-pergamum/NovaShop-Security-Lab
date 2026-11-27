@@ -3,6 +3,7 @@ import React, {useEffect, useState} from 'react';
 import {Icon} from './Icon.jsx';
 import {useApp, findFlag} from '../lib/context.js';
 import {catalogue, categories, byId, money} from '../lib/catalogue.js';
+import {asset} from '../lib/base.js';
 import {productNames} from '../i18n.js';
 
 const nameOf = (lang, id) => productNames[lang]?.[id - 1] || productNames.en[id - 1];
@@ -22,7 +23,7 @@ function ProductCard({item, name, price}) {
       <div className="product-image">
         {item ? (
           <button className="image-link" aria-label={name} onClick={() => navigate(`/product/${item.id}`)}>
-            <img src={`/assets/${item.image}.jpg`} alt={name} loading="lazy" />
+            <img src={asset(`${item.image}.jpg`)} alt={name} loading="lazy" />
           </button>
         ) : <div className="image-missing" aria-hidden="true"><Icon name="search" size={28} /></div>}
         {item && (
@@ -74,7 +75,7 @@ export function HomePage() {
           </div>
         </div>
         <figure className="hero-figure">
-          <img src="/assets/headphones.jpg" alt={nameOf(lang, 1)} fetchPriority="high" />
+          <img src={asset("headphones.jpg")} alt={nameOf(lang, 1)} fetchPriority="high" />
           <figcaption><span>{nameOf(lang, 1)}</span><strong className="num">{money(39, lang)}</strong></figcaption>
         </figure>
       </section>
@@ -105,15 +106,18 @@ export function HomePage() {
 
 // Lists products from GET /api/v1/products?category=... — the step 5 surface.
 export function CategoryPage({category}) {
-  const {t, lang, request, setFlag} = useApp();
+  const {t, lang, request, setFlag, shopOnly} = useApp();
   const [result, setResult] = useState(null);
   useEffect(() => {
+    if (shopOnly) return; // storefront-only: filter the catalogue below, no lab API
     let live = true;
     request('/api/v1/products?category=' + encodeURIComponent(category)).then(r => live && setResult(r));
     return () => { live = false; };
-  }, [category, request]);
-  const rows = Array.isArray(result?.data?.rows) ? result.data.rows : [];
-  const leaked = findFlag(result?.data);
+  }, [category, request, shopOnly]);
+  const rows = shopOnly
+    ? catalogue.filter(item => item.category === category).map(item => ({id: item.id, name: productNames.en[item.id - 1], price: item.price}))
+    : (Array.isArray(result?.data?.rows) ? result.data.rows : []);
+  const leaked = shopOnly ? null : findFlag(result?.data);
   return (
     <>
       <CategoryNav active={categories.includes(category) ? category : 'all'} />
@@ -145,7 +149,7 @@ export function ProductPage({id}) {
   const name = nameOf(lang, id);
   return (
     <article className="product-detail">
-      <img src={`/assets/${item.image}.jpg`} alt={name} />
+      <img src={asset(`${item.image}.jpg`)} alt={name} />
       <div className="product-detail-body">
         <span className="muted">{t[item.category]}</span>
         <h1>{name}</h1>
