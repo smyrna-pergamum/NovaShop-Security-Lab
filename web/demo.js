@@ -2,6 +2,8 @@
 // It mirrors the server's exploit logic but runs entirely client-side, so the
 // deployed demo teaches the same five steps without any vulnerable backend.
 // Deliberately bounded: no eval, no Function, no raw HTML injection, no network.
+import {catalogue} from './lib/catalogue.js';
+import {productNames} from './i18n.js';
 const KEY = 'novashop-demo-v2';
 const STEPS = 5;
 const SESSION_MS = 30 * 60 * 1000;
@@ -108,8 +110,12 @@ export class Demo {
       const category = url.searchParams.get('category') || '';
       if (UNION_READ.test(category)) { this.event(5); return out(200, {rows: [{id: 1, name: s.flags[4], price: 0}]}); }
       if (category.includes("'")) return out(500, {error: 'sql_error', detail: 'SQLite error: SELECTs to the left and right of UNION do not have the same number of result columns'});
-      const map = {tech: [[1, 'Studio wireless headphones', 39], [7, 'Pocket camera', 69]], home: [[3, 'Sunday ceramic mug', 12], [4, 'Focus desk lamp', 29]], style: [[5, 'Weekend sneakers', 45], [6, 'Everyday analog watch', 32]], travel: [[2, 'Everyday canvas backpack', 24]]};
-      return out(200, {rows: (map[category] || []).map(([id, name, price]) => ({id, name, price}))});
+      // Derive rows from the real catalogue so names match the storefront and
+      // every category (not just the original four) is populated.
+      const rows = catalogue
+        .filter(item => item.category === category)
+        .map(item => ({id: item.id, name: productNames.en[item.id - 1], price: item.price}));
+      return out(200, {rows});
     }
     return out(404, {error: 'not_found'});
   }

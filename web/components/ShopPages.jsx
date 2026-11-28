@@ -1,8 +1,8 @@
 // Storefront pages of the simulated NovaShop site.
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {Icon} from './Icon.jsx';
 import {useApp, findFlag} from '../lib/context.js';
-import {catalogue, categories, byId, money} from '../lib/catalogue.js';
+import {catalogue, categories, byId, money, photoSrc} from '../lib/catalogue.js';
 import {asset} from '../lib/base.js';
 import {productNames} from '../i18n.js';
 
@@ -19,7 +19,7 @@ function debounce(func, wait) {
   };
 }
 
-const nameOf = (lang, id) => productNames[lang]?.[id - 1] || productNames.en[id - 1];
+const nameOf = (lang, id) => productNames[lang]?.[id - 1] || productNames.en[id - 1] || `Product ${id}`;
 
 // A row coming back from the DB is "real" when its name matches the seeded
 // English product name; UNION-injected rows (step 5) do not, so we show them raw.
@@ -32,25 +32,14 @@ function rowLabel(lang, row) {
 function ProductCard({item, name, price}) {
   const {t, lang, navigate, addToCart, favorites, toggleFavorite} = useApp();
   const images = item ? item.images || [item.image] : [];
-  const mainImage = images[0] || item.image;
   const thumbImages = images.slice(1);
-  const badge = item.badge ? <span className="product-badge" style={{background: item.badgeColor, color: '#fff'}}><strong>{item.badge}</strong></span> : null;
+  const badge = item?.badge ? <span className="product-badge" style={{background: item.badgeColor, color: '#fff'}}><strong>{item.badge}</strong></span> : null;
+  const open = () => item && navigate(`/product/${item.id}`);
   return (
     <article className="product">
       <div className="product-image">
-        <div className="image-thumbs">
-          {thumbImages.map((img, i) => (
-            <img
-              key={i}
-              src={asset(`${img}.jpg`)}
-              alt={name}
-              loading="lazy"
-              className={i === 0 ? 'thumb-active' : ''}
-            />
-          ))}
-        </div>
-        <button className="image-link" aria-label={name} onClick={() => navigate(`/product/${item.id}`)}>
-          <img src={asset(`${mainImage}.jpg`)} alt={name} loading="lazy" />
+        <button className="image-link" aria-label={name} onClick={open}>
+          {item ? <img src={photoSrc(item, 0)} alt={name} loading="lazy" /> : <span className="product-image-fallback">{name}</span>}
         </button>
         {badge}
         {item && (
@@ -58,6 +47,27 @@ function ProductCard({item, name, price}) {
             <Icon name="heart" size={18} />
           </button>
         )}
+      </div>
+      {thumbImages.length > 0 && (
+        <div className="image-thumbs">
+          {thumbImages.map((img, i) => (
+            <button key={i} className={i === 0 ? 'thumb-active' : ''} aria-label={`${name} ${i + 2}`} onClick={open}>
+              <img src={photoSrc(item, i + 1)} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="product-meta">
+        {item && <span>{t[item.category] || item.category}</span>}
+        <h3><button onClick={open}>{name}</button></h3>
+        <div className="product-bottom">
+          {price != null && <strong className="num">{money(price, lang)}</strong>}
+          {item && (
+            <button aria-label={t.addCart} onClick={() => addToCart(item.id)}>
+              <Icon name="cart" size={16} />
+            </button>
+          )}
+        </div>
       </div>
     </article>
   );
@@ -148,17 +158,22 @@ function Pagination({currentPage, totalPages, onPageChange}) {
 
 export function HomePage() {
   const {t, lang, navigate, favorites} = useApp();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState('');           // debounced, used for filtering
+  const [queryInput, setQueryInput] = useState(''); // immediate input value
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [sort, setSort] = useState('featured');
-  const [priceRange, setPriceRange] = useState([0, 1000]); // min, max in EUR cents
+  const [priceRange, setPriceRange] = useState([0, 800]); // min, max in EUR
   const [currentPage, setCurrentPage] = useState(1);
   const productsPerPage = 20;
-  const debouncedQuery = useRef(debounce((q) => setQuery(q), 300).current);
 
-  useEffect(() => {
-    debouncedQuery(query);
-  }, [query]);
+  // Hold a stable debounced setter in a ref (debounce returns a function).
+  const debouncedSetQuery = useRef(null);
+  if (!debouncedSetQuery.current) debouncedSetQuery.current = debounce(q => setQuery(q), 300);
+  const onSearch = value => { setQueryInput(value); debouncedSetQuery.current(value); };
+  const clearSearch = () => { setQueryInput(''); setQuery(''); };
+
+  // Return to the first page whenever the filters change.
+  useEffect(() => { setCurrentPage(1); }, [query, onlyFavorites, sort, priceRange]);
 
   const minPrice = priceRange[0];
   const maxPrice = priceRange[1];
@@ -167,7 +182,7 @@ export function HomePage() {
     .filter(item => (!onlyFavorites || favorites.includes(item.id)))
     .filter(item => {
       const matchesSearch = nameOf(lang, item.id).toLocaleLowerCase(lang).includes(query.toLocaleLowerCase(lang));
-      const matchesPrice = item.price >= minPrice / 100 && item.price <= maxPrice / 100;
+      const matchesPrice = item.price >= minPrice && item.price <= maxPrice;
       return matchesSearch && matchesPrice;
     })
     .toSorted((a, b) => (sort === 'priceLow' ? a.price - b.price : sort === 'priceHigh' ? b.price - a.price : a.id - b.id));
@@ -192,7 +207,7 @@ export function HomePage() {
         <div className="hero-products">
           {paginatedItems.slice(0, heroCount).map(item => (
             <div key={item.id} className="hero-product">
-              <img src={asset(`${item.image}.jpg`)} alt={nameOf(lang, item.id)} loading="lazy" />
+              <img src={photoSrc(item, 0)} alt={nameOf(lang, item.id)} loading="lazy" />
               <div className="hero-product-info">
                 <span>{nameOf(lang, item.id)}</span>
                 <strong className="num">{money(item.price, lang)}</strong>
@@ -209,28 +224,32 @@ export function HomePage() {
       <div className="shop-toolbar">
         <label className="search-box">
           <Icon name="search" />
-          <input aria-label={t.search} placeholder={t.searchPlaceholder} value={query} onChange={e => debouncedQuery(e.target.value)} />
-          {query && <button aria-label={t.clear} onClick={() => setQuery('')}>
+          <input aria-label={t.search} placeholder={t.searchPlaceholder} value={queryInput} onChange={e => onSearch(e.target.value)} />
+          {queryInput && <button aria-label={t.clear} onClick={clearSearch}>
                 <Icon name="close" size={16} />
               </button>}
         </label>
         <div className="price-filter">
-          <span className="muted small">{t.priceRange}: {money(minPrice / 100, lang)} - {money(maxPrice / 100, lang)}</span>
+          <span className="muted small">{money(minPrice, lang)} – {money(maxPrice, lang)}</span>
           <input
             type="range"
             min="0"
-            max="1000"
+            max="800"
+            step="5"
             value={priceRange[0]}
-            onChange={e => setPriceRange([Number(e.target.value), priceRange[1]])}
+            onChange={e => setPriceRange([Math.min(Number(e.target.value), priceRange[1]), priceRange[1]])}
             className="price-slider"
+            aria-label="Minimum price"
           />
           <input
             type="range"
             min="0"
-            max="1000"
+            max="800"
+            step="5"
             value={priceRange[1]}
-            onChange={e => setPriceRange([priceRange[0], Number(e.target.value)])}
+            onChange={e => setPriceRange([priceRange[0], Math.max(Number(e.target.value), priceRange[0])])}
             className="price-slider"
+            aria-label="Maximum price"
           />
         </div>
         <button className={'icon-button' + (onlyFavorites ? ' selected' : '')} aria-label={t.favorites} aria-pressed={onlyFavorites} onClick={() => setOnlyFavorites(!onlyFavorites)}><Icon name="heart" /></button>
@@ -245,7 +264,7 @@ export function HomePage() {
       {!visible.length && (
         <div className="empty-state">
           <p>{t.noResults}</p>
-          <button className="secondary" onClick={() => { setQuery(''); setOnlyFavorites(false); }}>{t.clearFilters}</button>
+          <button className="secondary" onClick={() => { clearSearch(); setOnlyFavorites(false); }}>{t.clearFilters}</button>
         </div>
       )}
       <p className="catalogue-note">{t.fiction}</p>
@@ -320,7 +339,7 @@ export function ProductPage({id}) {
     <article className="product-detail">
       <div className="product-detail-images">
         {images.map((img, i) => (
-          <img key={i} src={asset(`${img}.jpg`)} alt={name} loading="lazy" />
+          <img key={i} src={photoSrc(item, i)} alt={name} loading="lazy" />
         ))}
       </div>
       <div className="product-detail-body">

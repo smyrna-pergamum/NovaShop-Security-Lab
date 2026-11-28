@@ -95,7 +95,7 @@ export function Modals() {
             return (
               <div className="cart-item" key={i}>
                 <img src={asset(`${item.image}.jpg`)} alt="" />
-                <div><strong>{productNames[lang][id - 1]}</strong><span className="num">{money(item.price, lang)}</span></div>
+                <div><strong>{productNames[lang]?.[id - 1] || productNames.en[id - 1]}</strong><span className="num">{money(item.price, lang)}</span></div>
                 <button className="icon-button" aria-label={t.remove} onClick={() => removeFromCart(i)}><Icon name="close" size={18} /></button>
               </div>
             );

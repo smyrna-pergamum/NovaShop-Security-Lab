@@ -1,7 +1,12 @@
 // Shop catalogue shown in the UI. Ids match the target database (server/shop-db.mjs).
 // 100 products for a realistic multi-page e-commerce experience (like Temu).
 // Each product has multiple images, categories, and optional badges.
-export const catalogue = [
+import {asset} from './base.js';
+
+// Base names that ship as real local photos in web/assets/.
+const LOCAL_IMAGES = new Set(['headphones', 'backpack', 'mug', 'lamp', 'shoes', 'watch', 'camera']);
+
+const rawCatalogue = [
   // TECH (id: 1-15)
   {id: 1, image: 'headphones', images: ['headphones1', 'headphones2', 'headphones3'], category: 'tech', price: 39, badge: '20% off', badgeColor: 'var(--color-accent)'},
   {id: 2, image: 'smartphone', images: ['smartphone1', 'smartphone2', 'smartphone3'], category: 'tech', price: 199, badge: 'Best seller', badgeColor: 'var(--color-accent-2)'},
@@ -113,7 +118,28 @@ export const catalogue = [
   {id: 100, image: 'tea', images: ['tea1', 'tea2', 'tea3'], category: 'groceries', price: 18, badge: 'Best seller', badgeColor: 'var(--color-accent-2)'},
 ];
 
-export const categories = ['all', 'tech', 'home', 'style', 'travel'];
+// Attach a `photos` array. Original products use their real local photo; all
+// others use a real stock photo (picsum.photos) seeded per product, so no image
+// is ever broken on the live site.
+export const catalogue = rawCatalogue.map(item => {
+  const images = item.images || [item.image];
+  const photos = images.map((img, i) =>
+    LOCAL_IMAGES.has(img) ? null : `https://picsum.photos/seed/novashop-${item.id}-${i}/600/600`
+  );
+  return {...item, images, photos};
+});
+
+/** Resolve a product image URL by index (local asset or seeded stock photo). */
+export const photoSrc = (item, index = 0) => {
+  if (!item) return '';
+  const images = item.images || [item.image];
+  const name = images[index] || item.image;
+  if (item.photos && item.photos[index]) return item.photos[index];
+  if (LOCAL_IMAGES.has(name)) return asset(`${name}.jpg`);
+  return `https://picsum.photos/seed/novashop-${item.id}-${index}/600/600`;
+};
+
+export const categories = ['all', 'tech', 'style', 'home', 'travel', 'toys', 'books', 'automotive', 'groceries'];
 
 export const byId = id => catalogue.find(item => item.id === Number(id));
 
