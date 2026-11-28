@@ -49,6 +49,13 @@ The React UI is a two-panel layout: the **NovaShop storefront (~70%)** with a
 simulated address bar on the left, and the **training assistant (~30%)** —
 progress map, mission card, tiered hints, score, timer and Reset Lab — on the right.
 
+The storefront is a realistic shop: a **100-product catalogue** across 9 categories
+with search, price filtering, sorting, favourites and pagination. Its look is inspired
+by the Journal storefront theme — a deep-navy masthead, yellow calls to action and a
+cool-gray canvas. Product photos are **royalty-free Unsplash images** (Unsplash
+License, no attribution required) matched to each product by keyword, with a
+per-category fallback and an offline/CSP-safe SVG placeholder so no image is ever broken.
+
 ## Quick start
 
 ### Docker (full lab, recommended)
@@ -85,9 +92,10 @@ If Chromium is missing for the bot (step 4), install it once: `npx playwright in
 
 ### Storefront only (100% shop)
 
-A separate build with **no training panel** — just the NovaShop storefront. Locally
-it is at **`/shop`** (e.g. http://127.0.0.1:4100/shop); when deployed it is
-`shop.html`. Source: `web/shop.jsx` / `web/shop.html`.
+A separate build with **no training panel** — the full NovaShop storefront on its own
+(all 100 products, navy announcement bar, scrolling free-shipping ticker and navy
+footer). Locally it is at **`/shop`** (e.g. http://127.0.0.1:4100/shop); when deployed
+it is `shop.html`. Source: `web/shop.jsx` / `web/shop.html`.
 
 ### Static demo & GitHub Pages
 
