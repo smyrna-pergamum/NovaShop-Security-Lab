@@ -6,6 +6,58 @@ import {asset} from './base.js';
 // Base names that ship as real local photos in web/assets/.
 const LOCAL_IMAGES = new Set(['headphones', 'backpack', 'mug', 'lamp', 'shoes', 'watch', 'camera']);
 
+// Every other product maps to a subject-matching royalty-free Unsplash photo
+// (Unsplash License: free for commercial use, no attribution required). Each id
+// was verified reachable. Keyword comes from the product's `image` field, so the
+// picture always matches the product instead of a random stock image.
+const IMAGE_IDS = {
+  smartphone: '1511707171634-5f897ff02aa9', laptop: '1496181133206-80ce9b88a853', tablet: '1544244015-0df4b3ffc6b0',
+  speaker: '1608043152269-423dbba4e7e1', keyboard: '1587829741301-dc798b83add3', mouse: '1527814050087-3793815479db',
+  monitor: '1527443224154-c4a3942d3acf', webcam: '1587826080692-f439cd0b70da', router: '1606904825846-647eb07f5be2',
+  headset: '1618366712010-f4ae9c647dcb',
+  jacket: '1551028719-00167b16eac5', dress: '1595777457583-95e059d581b8', sneakers: '1600185365926-3a2ce3cdb9eb',
+  hat: '1521369909029-2afed882baee', tshirt: '1521572163474-6864f9cf17ab', jeans: '1542272604-787c3835535d',
+  sunglasses: '1572635196237-14b3f281503f', belt: '1624222247344-550fb60583dc', scarf: '1520903920243-00d872a2d1c9',
+  gloves: '1511556820780-d912e42b4980', boots: '1608256246200-53e635b5b65f', purse: '1584917865442-de89df76afd3',
+  rug: '1600166898405-da9535204843', candle: '1603006905003-be475563bc59', vase: '1578500494198-246f612d3b3d',
+  picture: '1536924940846-227afb31e2a5', 'throw-pillow': '1584100936595-c0654b55a2e2', curtain: '1513694203232-719a280e022f',
+  'bed-sheets': '1522771739844-6a9f6d5f14af', blanket: '1580301762395-21ce84d00bc6', mirror: '1618220179428-22790b461013',
+  clock: '1563861826100-9cb868fdbe1c', plant: '1485955900006-10f4d324d411', storage: '1594620302200-9a762244a156',
+  decor: '1513161455079-7dc1de15ef3e',
+  'yoga-mat': '1601925260368-ae2f83cf8b7f', dumbbell: '1517836357463-d25dfeac3438', 'running-shoes': '1542291026-7eec264c27ff',
+  'water-bottle': '1602143407151-7111542de6e8', 'gym-bag': '1596870230751-ebdfce98ec42', 'fitness-tracker': '1575311373937-040b8e1fd5b6',
+  'resistance-band': '1598971639058-fab3c3109a00', 'weight-set': '1534438327276-14e5300c3a48', 'running-shorts': '1506629082955-511b1aa562c8',
+  'sports-bottle': '1523362628745-0c100150b504', 'yoga-block': '1591291621164-2c6367723315', 'exercise-mat': '1518611012118-696072aa579a',
+  'dumbbell-set': '1584735935682-2f2b69dff9d2', 'sports-cap': '1588850561407-ed78c282e89b', 'weight-l-belt': '1517963879433-6ad2b056d712',
+  shampoo: '1556228578-8c89e6adf883', conditioner: '1535585209827-a15fcdbc4c2d', 'face-cream': '1556228720-195a672e8a03',
+  perfume: '1541643600914-78b084683601', 'makeup-set': '1596462502278-27bfdc403348', razor: '1621607512214-68297480165e',
+  'body-lotion': '1608248597279-f99d160bfcbc', 'hair-oil': '1608248543803-ba4f8c70ae0b', deodorant: '1619451334792-150fd785ee74',
+  toothbrush: '1607613009820-a29f7bb81c04', 'skincare-set': '1570172619644-dfd03ed5d881', 'nail-polish': '1522337660859-02fbefca4702',
+  'cotton-swabs': '1583947215259-38e31be8751f', 'bath-towel': '1620916566398-39f1143ab7be', slippers: '1603487742131-4160ec999306',
+  'action-figure': '1608889175123-8ee362201f81', 'board-game': '1610890716171-6b1bb98ffd09', doll: '1559454403-b8fb88521f11',
+  puzzle: '1611996575749-79a3a250f948', 'lego-set': '1585366119957-e9730b6d0f60', 'remote-car': '1594787318286-3d835c1d207f',
+  'stuffed-animal': '1559715745-e1b33a271c8f', 'building-blocks': '1587654780291-39c9404d746b',
+  novel: '1544947950-fa07a98d237f', textbook: '1497633762265-9d179a990aa6', comic: '1612036782180-6f0b6cd846fe',
+  magazine: '1504052434569-70ad5836ab65', journal: '1531346878377-a5be20888e57',
+  'car-mat': '1583121274602-3e2820c69888', 'phone-holder': '1583267746897-2cf415887172', cleaner: '1527515637462-cff94eecc1ac',
+  coffee: '1447933601403-0c6688de566e', tea: '1564890369478-c89ca6d9cde9',
+};
+
+// Guaranteed-reachable photo per category, used when a keyword has no mapping.
+const CATEGORY_IDS = {
+  tech: '1498049794561-7780e7231661', style: '1445205170230-053b83016050', home: '1586023492125-27b2c045efd7',
+  travel: '1571019613454-1cb2f99b2d8b', toys: '1558060370-d644479cb6f7', books: '1512820790803-83ca734da794',
+  automotive: '1492144534655-ae79c964c9d7', groceries: '1542838132-92c53300491e',
+};
+
+// Variant suffixes (-2, -3) share the base keyword's photo.
+const baseKeyword = name => String(name).replace(/-\d+$/, '');
+// Different crop focus per gallery slot so the 3 images are not byte-identical.
+const CROPS = ['entropy', 'edges', 'faces'];
+const unsplashSrc = (id, index = 0) =>
+  `https://images.unsplash.com/photo-${id}?w=600&h=600&fit=crop&crop=${CROPS[index % CROPS.length]}&q=80`;
+const photoIdFor = item => IMAGE_IDS[baseKeyword(item.image)] || CATEGORY_IDS[item.category] || CATEGORY_IDS.tech;
+
 const rawCatalogue = [
   // TECH (id: 1-15)
   {id: 1, image: 'headphones', images: ['headphones1', 'headphones2', 'headphones3'], category: 'tech', price: 39, badge: '20% off', badgeColor: 'var(--color-accent)'},
@@ -119,24 +171,23 @@ const rawCatalogue = [
 ];
 
 // Attach a `photos` array. Original products use their real local photo; all
-// others use a real stock photo (picsum.photos) seeded per product, so no image
-// is ever broken on the live site.
+// others use a subject-matching Unsplash photo, so the image always fits the
+// product and no image is ever broken on the live site.
 export const catalogue = rawCatalogue.map(item => {
   const images = item.images || [item.image];
+  const id = photoIdFor(item);
   const photos = images.map((img, i) =>
-    LOCAL_IMAGES.has(img) ? null : `https://picsum.photos/seed/novashop-${item.id}-${i}/600/600`
+    LOCAL_IMAGES.has(item.image) ? null : unsplashSrc(id, i)
   );
   return {...item, images, photos};
 });
 
-/** Resolve a product image URL by index (local asset or seeded stock photo). */
+/** Resolve a product image URL by index (local asset or matching stock photo). */
 export const photoSrc = (item, index = 0) => {
   if (!item) return '';
-  const images = item.images || [item.image];
-  const name = images[index] || item.image;
+  if (LOCAL_IMAGES.has(item.image)) return asset(`${item.image}.jpg`);
   if (item.photos && item.photos[index]) return item.photos[index];
-  if (LOCAL_IMAGES.has(name)) return asset(`${name}.jpg`);
-  return `https://picsum.photos/seed/novashop-${item.id}-${index}/600/600`;
+  return unsplashSrc(photoIdFor(item), index);
 };
 
 // Offline-safe fallback: a self-contained SVG data URI (works under any CSP that

@@ -9,7 +9,7 @@ import {build} from 'esbuild';
 import {mkdir, cp, readFile, writeFile} from 'node:fs/promises';
 
 const pages = process.env.PAGES === '1';
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://picsum.photos https://fastly.picsum.photos; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://images.unsplash.com; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
 
 await mkdir('dist', {recursive: true});
 

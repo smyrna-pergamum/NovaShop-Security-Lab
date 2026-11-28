@@ -30,6 +30,11 @@ const en = {
   books: 'Books',
   automotive: 'Automotive',
   groceries: 'Groceries',
+  freeShipping: 'Free shipping on all orders over €200',
+  support247: '24/7 customer support',
+  easyReturns: '30-day easy returns',
+  tickerShipping: 'Free shipping',
+  tickerOver: 'on orders over €200',
 };
 
 const tr = {
@@ -63,6 +68,11 @@ const tr = {
   books: 'Kitaplar',
   automotive: 'Otomotiv',
   groceries: 'Market',
+  freeShipping: '€200 üzeri tüm siparişlerde ücretsiz kargo',
+  support247: '7/24 müşteri desteği',
+  easyReturns: '30 gün kolay iade',
+  tickerShipping: 'Ücretsiz kargo',
+  tickerOver: '€200 üzeri siparişlerde',
 };
 
 export const extra = {en, tr};

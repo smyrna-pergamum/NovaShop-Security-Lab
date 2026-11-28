@@ -78,6 +78,15 @@ function ShopApp() {
 
   return (
     <LabContext.Provider value={ctx}>
+      <div className="shop-topbar">
+        <div className="band-inner container">
+          <span><Icon name="truck" size={15} /> {t.freeShipping}</span>
+          <span className="topbar-end">
+            <span>{t.support247}</span>
+            <span>{t.easyReturns}</span>
+          </span>
+        </div>
+      </div>
       <header className="site-header container">
         <a className="brand" href="#" onClick={e => { e.preventDefault(); navigate('/'); }}>
           <span className="brand-mark">N</span><span>NovaShop</span>
@@ -96,6 +105,13 @@ function ShopApp() {
 
       <div className="container shop-only">
         <main className="shop-panel">{page()}</main>
+        <div className="ticker" aria-hidden="true">
+          <div className="ticker-track">
+            {Array.from({length: 8}).map((_, i) => (
+              <span key={i}><strong>{t.tickerShipping}</strong> {t.tickerOver}<em>•</em></span>
+            ))}
+          </div>
+        </div>
         <footer className="shop-footer"><span>NovaShop</span><span className="footer-links"><span className="muted">{t.fiction}</span><a href="index.html">{t.securityLab}</a></span></footer>
       </div>
 
