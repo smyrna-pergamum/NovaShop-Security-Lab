@@ -26,6 +26,10 @@ const en = {
   reports: 'Financial reports',
   shopOnly: 'Storefront only',
   securityLab: 'Security lab',
+  toys: 'Toys & games',
+  books: 'Books',
+  automotive: 'Automotive',
+  groceries: 'Groceries',
 };
 
 const tr = {
@@ -55,6 +59,10 @@ const tr = {
   reports: 'Finansal raporlar',
   shopOnly: 'Yalnızca mağaza',
   securityLab: 'Güvenlik laboratuvarı',
+  toys: 'Oyuncak & oyun',
+  books: 'Kitaplar',
+  automotive: 'Otomotiv',
+  groceries: 'Market',
 };
 
 export const extra = {en, tr};

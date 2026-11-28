@@ -7,8 +7,7 @@ import {extra} from './i18n-extra.js';
 import {Icon} from './components/Icon.jsx';
 import {HomePage, CategoryPage, ProductPage} from './components/ShopPages.jsx';
 import {LabContext, useApp} from './lib/context.js';
-import {parseRoute, byId, money} from './lib/catalogue.js';
-import {asset} from './lib/base.js';
+import {parseRoute, byId, money, photoSrc, placeholder} from './lib/catalogue.js';
 import {productNames} from './i18n.js';
 import {stored, remember} from './lib/useLab.js';
 import './tokens.css';
@@ -30,7 +29,7 @@ function CartDialog() {
               const item = byId(id);
               return (
                 <div className="cart-item" key={i}>
-                  <img src={asset(`${item.image}.jpg`)} alt="" />
+                  <img src={photoSrc(item, 0)} alt="" onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = placeholder(productNames.en[id - 1]); }} />
                   <div><strong>{productNames[lang]?.[id - 1] || productNames.en[id - 1]}</strong><span className="num">{money(item.price, lang)}</span></div>
                   <button className="icon-button" aria-label={t.remove} onClick={() => removeFromCart(i)}><Icon name="close" size={18} /></button>
                 </div>

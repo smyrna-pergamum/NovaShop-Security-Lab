@@ -70,7 +70,7 @@ const rawCatalogue = [
   {id: 57, image: 'exercise-mat', images: ['exercise-mat1', 'exercise-mat2', 'exercise-mat3'], category: 'travel', price: 45, badge: 'Top rated', badgeColor: 'var(--color-accent-2)'},
   {id: 58, image: 'dumbbell-set', images: ['dumbbell-set1', 'dumbbell-set2', 'dumbbell-set3'], category: 'travel', price: 199, badge: 'Best seller', badgeColor: 'var(--color-accent)'},
   {id: 59, image: 'sports-cap', images: ['sports-cap1', 'sports-cap2', 'sports-cap3'], category: 'travel', price: 25, badge: 'New', badgeColor: 'var(--color-accent-2)'},
-  {id: 60, image: 'weight-l belt', images: ['weight-l-belt1', 'weight-l-belt2', 'weight-l-belt3'], category: 'travel', price: 45, badge: 'Sale', badgeColor: 'var(--color-accent)'},
+  {id: 60, image: 'weight-l-belt', images: ['weight-l-belt1', 'weight-l-belt2', 'weight-l-belt3'], category: 'travel', price: 45, badge: 'Sale', badgeColor: 'var(--color-accent)'},
   // BEAUTY & PERSONAL CARE (id: 61-75)
   {id: 61, image: 'shampoo', images: ['shampoo1', 'shampoo2', 'shampoo3'], category: 'style', price: 18, badge: 'Best seller', badgeColor: 'var(--color-accent-2)'},
   {id: 62, image: 'conditioner', images: ['conditioner1', 'conditioner2', 'conditioner3'], category: 'style', price: 22, badge: 'New', badgeColor: 'var(--color-accent)'},
@@ -138,6 +138,18 @@ export const photoSrc = (item, index = 0) => {
   if (LOCAL_IMAGES.has(name)) return asset(`${name}.jpg`);
   return `https://picsum.photos/seed/novashop-${item.id}-${index}/600/600`;
 };
+
+// Offline-safe fallback: a self-contained SVG data URI (works under any CSP that
+// allows `data:`). Used as an <img onError> handler when a stock photo can't load.
+const PLACEHOLDER_COLORS = ['#f4a26133', '#e7625622', '#8ab17d33', '#2a9d8f22', '#e9c46a33', '#6d597a33'];
+export function placeholder(label = 'NovaShop') {
+  const text = String(label).slice(0, 22).replace(/[<&>]/g, ' ');
+  let hash = 0;
+  for (let i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+  const bg = PLACEHOLDER_COLORS[hash % PLACEHOLDER_COLORS.length];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="600" height="600" fill="#f2efe9"/><rect width="600" height="600" fill="${bg}"/><text x="300" y="305" font-family="system-ui,sans-serif" font-size="34" font-weight="600" fill="#6b625a" text-anchor="middle" dominant-baseline="middle">${text}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
 
 export const categories = ['all', 'tech', 'style', 'home', 'travel', 'toys', 'books', 'automotive', 'groceries'];
 

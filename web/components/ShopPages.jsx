@@ -2,9 +2,12 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Icon} from './Icon.jsx';
 import {useApp, findFlag} from '../lib/context.js';
-import {catalogue, categories, byId, money, photoSrc} from '../lib/catalogue.js';
+import {catalogue, categories, byId, money, photoSrc, placeholder} from '../lib/catalogue.js';
 import {asset} from '../lib/base.js';
 import {productNames} from '../i18n.js';
+
+// Swap in an offline-safe SVG placeholder if a stock photo fails to load.
+const onImgError = label => e => { e.currentTarget.onerror = null; e.currentTarget.src = placeholder(label); };
 
 // Simple debounce helper for search input
 function debounce(func, wait) {
@@ -39,7 +42,7 @@ function ProductCard({item, name, price}) {
     <article className="product">
       <div className="product-image">
         <button className="image-link" aria-label={name} onClick={open}>
-          {item ? <img src={photoSrc(item, 0)} alt={name} loading="lazy" /> : <span className="product-image-fallback">{name}</span>}
+          {item ? <img src={photoSrc(item, 0)} alt={name} loading="lazy" onError={onImgError(name)} /> : <span className="product-image-fallback">{name}</span>}
         </button>
         {badge}
         {item && (
@@ -52,7 +55,7 @@ function ProductCard({item, name, price}) {
         <div className="image-thumbs">
           {thumbImages.map((img, i) => (
             <button key={i} className={i === 0 ? 'thumb-active' : ''} aria-label={`${name} ${i + 2}`} onClick={open}>
-              <img src={photoSrc(item, i + 1)} alt="" loading="lazy" />
+              <img src={photoSrc(item, i + 1)} alt="" loading="lazy" onError={onImgError(name)} />
             </button>
           ))}
         </div>
@@ -207,7 +210,7 @@ export function HomePage() {
         <div className="hero-products">
           {paginatedItems.slice(0, heroCount).map(item => (
             <div key={item.id} className="hero-product">
-              <img src={photoSrc(item, 0)} alt={nameOf(lang, item.id)} loading="lazy" />
+              <img src={photoSrc(item, 0)} alt={nameOf(lang, item.id)} loading="lazy" onError={onImgError(nameOf(lang, item.id))} />
               <div className="hero-product-info">
                 <span>{nameOf(lang, item.id)}</span>
                 <strong className="num">{money(item.price, lang)}</strong>
@@ -339,7 +342,7 @@ export function ProductPage({id}) {
     <article className="product-detail">
       <div className="product-detail-images">
         {images.map((img, i) => (
-          <img key={i} src={photoSrc(item, i)} alt={name} loading="lazy" />
+          <img key={i} src={photoSrc(item, i)} alt={name} loading="lazy" onError={onImgError(name)} />
         ))}
       </div>
       <div className="product-detail-body">

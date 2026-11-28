@@ -18,12 +18,12 @@ const SCHEMA = `
 
 const PRODUCTS = [
   [1, 'Studio wireless headphones', 39, 'tech'],
-  [2, 'Everyday canvas backpack', 24, 'travel'],
-  [3, 'Sunday ceramic mug', 12, 'home'],
-  [4, 'Focus desk lamp', 29, 'home'],
-  [5, 'Weekend sneakers', 45, 'style'],
-  [6, 'Everyday analog watch', 32, 'style'],
-  [7, 'Pocket camera', 69, 'tech'],
+  [2, 'Nova smartphone', 199, 'tech'],
+  [3, 'Ultrabook laptop', 799, 'tech'],
+  [4, '10-inch tablet', 329, 'tech'],
+  [5, 'Smart watch', 79, 'tech'],
+  [6, 'Compact camera', 279, 'tech'],
+  [7, 'Sport earbuds', 59, 'tech'],
 ];
 
 const CUSTOMERS = ['ayla@example.test', 'deniz@example.test', 'mert@example.test'];

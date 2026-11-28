@@ -2,8 +2,7 @@
 import React, {useEffect, useRef} from 'react';
 import {Icon} from './Icon.jsx';
 import {useApp} from '../lib/context.js';
-import {byId, money} from '../lib/catalogue.js';
-import {asset} from '../lib/base.js';
+import {byId, money, photoSrc, placeholder} from '../lib/catalogue.js';
 import {productNames} from '../i18n.js';
 
 function Dialog({labelId, className, children}) {
@@ -94,7 +93,7 @@ export function Modals() {
             const item = byId(id);
             return (
               <div className="cart-item" key={i}>
-                <img src={asset(`${item.image}.jpg`)} alt="" />
+                <img src={photoSrc(item, 0)} alt="" onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = placeholder(productNames.en[id - 1]); }} />
                 <div><strong>{productNames[lang]?.[id - 1] || productNames.en[id - 1]}</strong><span className="num">{money(item.price, lang)}</span></div>
                 <button className="icon-button" aria-label={t.remove} onClick={() => removeFromCart(i)}><Icon name="close" size={18} /></button>
               </div>
