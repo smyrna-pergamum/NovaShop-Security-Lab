@@ -8,6 +8,8 @@ the **secure-coding remediation** side by side with the vulnerable code.
 
 Turkish training content: [docs/egitim/](docs/egitim/README.md).
 
+Solution book (step-by-step walkthrough): [Türkçe](docs/solution-book/tr.md) · [English](docs/solution-book/en.md) · [Deutsch](docs/solution-book/de.md) · [PDF](docs/solution-book/NovaShop-Security-Lab-Cozum-Kitabi.pdf)
+
 ## Live demo (GitHub Pages)
 
 A static build is deployed automatically on every push to `master`:
